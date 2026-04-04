@@ -27,6 +27,7 @@ class UserController extends Controller
 
     public function userCreate(UserRequest $request)
     {
+        return response()->json($request->all());
         $this->userService->store($request->only('name', 'email', 'phone'));
         return response()->json([
             'status' => 200,
