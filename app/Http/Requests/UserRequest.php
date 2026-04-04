@@ -28,6 +28,7 @@ class UserRequest extends FormRequest
             'name' => 'required|string|min:3|max:150',
             'email' => 'required|string|email|min:3|max:255|unique:users,email',
             'phone' => 'required|min:10|max:15',
+            'image' => 'required|image|mimes:jpg,jpeg,png|max:2048'
         ];
 
         if ($this->isMethod('put') || $this->isMethod('patch')) {
