@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
+use App\Models\User;
 use App\Services\UserService;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -27,8 +29,18 @@ class UserController extends Controller
 
     public function userCreate(UserRequest $request)
     {
-        return response()->json($request->all());
-        $this->userService->store($request->only('name', 'email', 'phone'));
+        $data = $request->only('name', 'email', 'phone');
+        // Handle image upload
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            // Generating unique name
+            $fileName = time().'-'.$file->getClientOriginalName();   // images/1775574703-test1.png
+            //Store file in storage/app/public/images
+            $path = $file->storeAs('images', $fileName, 'public');
+            //Save path in db
+            $data['image'] = $path;
+        }
+        $this->userService->store($data);
         return response()->json([
             'status' => 200,
             'message' => 'Student Added Successfully!'
@@ -37,7 +49,19 @@ class UserController extends Controller
 
     public function userUpdate(UserRequest $request, $id)
     {
-        $this->userService->updateUser($id, $request->only('name', 'email', 'phone'));
+        $user = User::findOrFail($id);
+        $data = $request->only('name', 'email', 'phone');
+        if ($request->hasFile('image')) {
+            // Delete old image
+            if ($user->image && Storage::disk('public')->exists($user->image)) {
+                Storage::disk('public')->delete($user->image);
+            }
+            $file = $request->file('image');
+            $filename = time().'_'.$file->getClientOriginalName();
+            $path = $file->storeAs('images', $filename, 'public');
+            $data['image'] = $path;
+        }
+        $this->userService->updateUser($id, $data);
         return response()->json([
             'status' => 200,
             'message' => 'Student Updated Successfully!'
