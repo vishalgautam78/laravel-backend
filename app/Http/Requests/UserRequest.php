@@ -37,7 +37,7 @@ class UserRequest extends FormRequest
             $userId = $this->route('id');
 
             $rules['email'] = [
-                'required',
+                'nullable',
                 'string',
                 'email',
                 'max:255',
@@ -45,6 +45,8 @@ class UserRequest extends FormRequest
             ];
 
             $rules['image'] = 'nullable|image|mimes:jpg,jpeg,png|max:2048';
+            $rules['name'] = 'nullable|string|min:3|max:150';
+            $rules['phone'] = 'nullable|min:10|max:15';
         }
 
         return $rules;
