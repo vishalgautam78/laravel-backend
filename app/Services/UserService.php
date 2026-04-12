@@ -3,9 +3,13 @@
 namespace App\Services;
 
 use App\Repositories\UserRepository;
+use App\Traits\UploadImageTrait;
+use Illuminate\Support\Facades\Storage;
 
 class UserService 
 {
+    use UploadImageTrait;
+    
     protected $userRepository;
 
     public function __construct(UserRepository $userRepository)
@@ -23,14 +27,26 @@ class UserService
         return $this->userRepository->findById($id);
     }
 
-    public function store(array $data)
+    public function store($request)
     {
+        $data = $request->only('name', 'email', 'phone');
         $data['password'] = '';
+        // Handle Image
+        if ($request->hasFile('image')) {
+            $data['image'] = $this->uploadImage($request->file('image'));
+        }
         return $this->userRepository->create($data);
     }
 
-    public function updateUser($id, array $data)
+    public function updateUser($id, $request)
     {
+        $user = $this->userRepository->findById($id);
+        $data = $request->only('name', 'email', 'phone');
+        // Handle Image
+        if ($request->hasFile('image')) {
+            $this->deleteImage($user->image);
+            $data['image'] = $this->uploadImage($request->file('image'));
+        }
         return $this->userRepository->update($id, $data);
     }
 
